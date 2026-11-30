@@ -119,6 +119,7 @@
   .dcodes canvas.dqr { width: 38mm; height: 38mm }
   .dcodes canvas.dbc { width: 50mm; height: 12mm }
   .dno { font-size: 6.4mm; font-weight: 900; letter-spacing: .3mm; font-family: ui-monospace, Menlo, Consolas, monospace }
+  .ddate { font-size: 4.2mm; font-weight: 700; letter-spacing: .2mm; margin-top: .5mm }
   .dhint { font-size: 2.6mm; color: var(--muted); line-height: 1.35 }
   .dsec { flex: none; margin: 2.8mm 0 1mm; font-weight: 800; font-size: 3.8mm; color: var(--brand); border-left: 1mm solid var(--accent); padding-left: 2mm }
   .drow { flex: none; display: grid; grid-template-columns: 17mm 36mm 1fr 9mm 38mm; font-size: 3.4mm; border-bottom: .2mm solid #d9dfe2; align-items: stretch; min-height: 7mm }
@@ -497,6 +498,8 @@
     try { codes.appendChild(qrCanvas(SH.url || SH.code)); } catch (e) { /* QR 產生失敗：只印條碼 */ }
     try { codes.appendChild(barCanvas(SH.code)); } catch (e) { /* 不支援的字元 */ }
     codes.appendChild(el('div', 'dno', SH.code));
+    // v6.66：QR、條碼旁邊就看得到是哪一天的（以前只有編號，掃到別份也看不出來）
+    if (SH.date) codes.appendChild(el('div', 'ddate', SH.date + (SH.desc ? '　' + SH.desc : '')));
     codes.appendChild(el('div', 'dhint', SH.url ? '手機相機掃 QR：直接打開這份派工\n掃碼槍掃條碼：在 App「掃描或輸入代號」打開' : '掃碼槍掃條碼：在 App「掃描或輸入代號」打開'));
     codes.lastChild.style.whiteSpace = 'pre-line';
     var blocks = [{ el: el('div', 'dtop', null, info, codes) }];

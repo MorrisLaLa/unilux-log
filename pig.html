@@ -76,7 +76,8 @@
   .srow .bx { width: 4.2mm; height: 4.2mm; border: .4mm solid #333; border-radius: .7mm; margin-top: .3mm }
   .srow .no { font-weight: 800; color: var(--brand); font-size: 3mm; text-align: right; padding-top: .5mm }
   .srow .sb { display: grid; gap: .6mm; min-width: 0 }
-  .srow .tx { font-size: 3.6mm; line-height: 1.4; font-weight: 600 }
+  .srow .tx { font-size: 3.9mm; line-height: 1.35; font-weight: 700 }
+  .srow .sx { font-size: 3mm; line-height: 1.35; color: #5a6b76 }
   .srow .tg { display: flex; flex-wrap: wrap; gap: 1mm }
   .srow.safe .no { color: var(--bad) }
   .srow.safe .bx { border-color: var(--bad) }
@@ -151,6 +152,7 @@
   <label id="lSheet" hidden><input type="checkbox" id="pSheet" checked> 派工單</label>
   <label id="lCards"><input type="checkbox" id="pCards" checked> 個人任務卡</label>
   <label id="lSkip" hidden><input type="checkbox" id="pSkip" checked> 已發到手機的人不印</label>
+  <label><input type="checkbox" id="pBrief" checked> 任務卡只印重點</label>
   <label id="lCmd"><input type="checkbox" id="pCmd" checked> 指揮總表</label>
   <label><input type="checkbox" id="pList" checked> 準備清單</label>
   <span class="acts">
@@ -204,6 +206,18 @@
     return x.calc === '每人' ? q + '／人' : (x.calc === '每趟' ? q + '／趟' : q);
   }
   function short(t, n) { t = String(t || ''); return t.length > n ? t.slice(0, n) + '…' : t; }
+  /* 步驟文字 → {k: 重點, d: 細節}；現場老手只看重點，細節預設不印（跟 js.html 的 pgBrief 同一套） */
+  function brief(t) {
+    t = String(t || '').trim();
+    var m = t.match(/^([^：:]{2,14})[：:]\s*(.+)$/);
+    if (m) return { k: m[1], d: m[2] };
+    m = t.match(/^(.{4,18}?)[，,；;]\s*(.+)$/);
+    if (m) return { k: m[1], d: m[2] };
+    m = t.match(/^([^（(]{4,20})[（(](.+)$/);
+    if (m) return { k: m[1].trim(), d: '（' + m[2] };
+    return { k: t, d: '' };
+  }
+  function briefOn() { var e = document.getElementById('pBrief'); return !e || e.checked; }
   var sheets = [];
   function sheet(title, subBits, extraCls) {
     var s = el('div', 'sheet' + (extraCls ? ' ' + extraCls : ''));
@@ -303,12 +317,16 @@
       }
       var prev = j > 0 ? steps[rel[j - 1]] : null;
       if (prev && !mine[keyOf(prev)]) {
-        var w = el('div', 'wait', '⏳ 等 ', el('b', null, whoText(prev)), el('span', null, '：' + (prev.v ? (prev.a ? prev.a + ' ' : '') + prev.v + '　' : '') + short(prev.t, 30) + (prev.rp ? '（聽到回報）' : '')));
+        var pb = brief(prev.t);
+        var w = briefOn()
+          ? el('div', 'wait', '⏳ 等 ', el('b', null, whoText(prev)), el('span', null, '　' + (prev.v ? (prev.a ? prev.a + ' ' : '') + prev.v : pb.k)))
+          : el('div', 'wait', '⏳ 等 ', el('b', null, whoText(prev)), el('span', null, '：' + (prev.v ? (prev.a ? prev.a + ' ' : '') + prev.v + '　' : '') + short(prev.t, 30) + (prev.rp ? '（聽到回報）' : '')));
         blocks.push({ head: true, ph: phase, el: w });
       }
-      var tx = el('div', 'tx', s.t), sb = el('div', 'sb');
+      var b = brief(s.t), sb = el('div', 'sb');
       if (s.v) sb.appendChild(el('div', null, null, vpill(s.v, s.a, true)));
-      sb.appendChild(tx);
+      if (!s.v || !briefOn()) sb.appendChild(el('div', 'tx', s.v ? (briefOn() ? '' : s.t) : b.k));
+      if (!briefOn() && !s.v && b.d) sb.appendChild(el('div', 'sx', b.d));
       var tg = el('div', 'tg');
       if (multiSt) tg.appendChild(stTag(s.st || '全區'));
       if (s.s) tg.appendChild(el('span', 'sf', '⚠ 確認好才能往下'));
@@ -582,7 +600,7 @@
     document.documentElement.style.setProperty('--z', String(Math.min(1, (w - 16) / (210 * mm))));
   }
   window.addEventListener('resize', fit);
-  ['pSheet', 'pCards', 'pSkip', 'pCmd', 'pList'].forEach(function (id) { document.getElementById(id).addEventListener('change', render); });
+  ['pSheet', 'pCards', 'pSkip', 'pBrief', 'pCmd', 'pList'].forEach(function (id) { document.getElementById(id).addEventListener('change', render); });
   if (SH) document.getElementById('lSheet').hidden = false;
   if (SH && D.only === 'sheet') ['pCards', 'pCmd', 'pList'].forEach(function (id) { document.getElementById(id).checked = false; });   // 「📋 派工單」：只印派工單（要的話可以再勾）
   if (phone.length && P) document.getElementById('lSkip').hidden = false;

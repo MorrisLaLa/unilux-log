@@ -78,6 +78,11 @@
   .srow .sb { display: grid; gap: .6mm; min-width: 0 }
   .srow .tx { font-size: 3.9mm; line-height: 1.35; font-weight: 700 }
   .srow .sx { font-size: 3mm; line-height: 1.35; color: #5a6b76 }
+  /* v6.70：只印短標題時字放大、行距拉開，安全步驟整行底色 */
+  .brief .srow { padding: 1.6mm 0 }
+  .brief .srow .tx { font-size: 4.6mm; font-weight: 800; line-height: 1.25 }
+  .brief .srow.safe { background: #fdf0ee }
+  .brief .wait { font-size: 2.9mm }
   .srow .tg { display: flex; flex-wrap: wrap; gap: 1mm }
   .srow.safe .no { color: var(--bad) }
   .srow.safe .bx { border-color: var(--bad) }
@@ -152,7 +157,7 @@
   <label id="lSheet" hidden><input type="checkbox" id="pSheet" checked> 派工單</label>
   <label id="lCards"><input type="checkbox" id="pCards" checked> 個人任務卡</label>
   <label id="lSkip" hidden><input type="checkbox" id="pSkip" checked> 已發到手機的人不印</label>
-  <label><input type="checkbox" id="pBrief" checked> 任務卡只印重點</label>
+  <label><input type="checkbox" id="pBrief" checked> 任務卡只印短標題</label>
   <label id="lCmd"><input type="checkbox" id="pCmd" checked> 指揮總表</label>
   <label><input type="checkbox" id="pList" checked> 準備清單</label>
   <span class="acts">
@@ -207,6 +212,8 @@
   }
   function short(t, n) { t = String(t || ''); return t.length > n ? t.slice(0, n) + '…' : t; }
   /* 步驟文字 → {k: 重點, d: 細節}；現場老手只看重點，細節預設不印（跟 js.html 的 pgBrief 同一套） */
+  /* 短標題：派工存的 k（範本的「短標題」欄）優先，沒有才用程式切的 */
+  function stepKey(s) { return String(s.k || '').trim() || brief(s.t).k; }
   function brief(t) {
     t = String(t || '').trim();
     var m = t.match(/^([^：:]{2,14})[：:]\s*(.+)$/);
@@ -317,7 +324,7 @@
       }
       var prev = j > 0 ? steps[rel[j - 1]] : null;
       if (prev && !mine[keyOf(prev)]) {
-        var pb = brief(prev.t);
+        var pb = { k: stepKey(prev) };
         var w = briefOn()
           ? el('div', 'wait', '⏳ 等 ', el('b', null, whoText(prev)), el('span', null, '　' + (prev.v ? (prev.a ? prev.a + ' ' : '') + prev.v : pb.k)))
           : el('div', 'wait', '⏳ 等 ', el('b', null, whoText(prev)), el('span', null, '：' + (prev.v ? (prev.a ? prev.a + ' ' : '') + prev.v + '　' : '') + short(prev.t, 30) + (prev.rp ? '（聽到回報）' : '')));
@@ -325,7 +332,7 @@
       }
       var b = brief(s.t), sb = el('div', 'sb');
       if (s.v) sb.appendChild(el('div', null, null, vpill(s.v, s.a, true)));
-      if (!s.v || !briefOn()) sb.appendChild(el('div', 'tx', s.v ? (briefOn() ? '' : s.t) : b.k));
+      if (!s.v || !briefOn()) sb.appendChild(el('div', 'tx', s.v ? (briefOn() ? '' : s.t) : (briefOn() ? stepKey(s) : b.k)));
       if (!briefOn() && !s.v && b.d) sb.appendChild(el('div', 'sx', b.d));
       var tg = el('div', 'tg');
       if (multiSt) tg.appendChild(stTag(s.st || '全區'));
@@ -384,7 +391,7 @@
     return t;
   }
   function makeCard(C, holder, cont, no) {
-    var c = el('div', 'pcard');
+    var c = el('div', 'pcard' + (briefOn() ? ' brief' : ''));
     c.appendChild(cardHead(C, cont, no));
     if (!cont) { var n = cardNote(C); if (n) c.appendChild(n); }
     var b = el('div', 'pcb'), c1 = el('div', 'pcol'), c2 = el('div', 'pcol');

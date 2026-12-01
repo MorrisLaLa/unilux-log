@@ -314,7 +314,7 @@
     // 跟我有關的順序：我這一站（或幾站）＋全區；全區的人看全部
     var rel = [];
     steps.forEach(function (s, i) { if (all || mySt[s.st || '全區'] || (s.st || '全區') === '全區') rel.push(i); });
-    var phase = null, tools = [], seenT = {};
+    var phase = null;
     rel.forEach(function (i, j) {
       var s = steps[i];
       if (!mine[keyOf(s)]) return;
@@ -340,21 +340,15 @@
       if (s.rp) tg.appendChild(el('span', 'rpt', '📣 做完回報' + (CMD.length && !myRoles['指揮官'] ? '指揮官' : '')));
       if (tg.children.length) sb.appendChild(tg);
       blocks.push({ ph: phase, el: el('div', 'srow' + (s.s ? ' safe' : ''), null, el('div', 'bx'), el('div', 'no', i + 1), sb) });
-      String(s.tl || '').split(/[、,，]/).forEach(function (k) { k = k.trim(); if (k && !seenT[k]) { seenT[k] = 1; tools.push(k); } });
+      /* v6.75：步驟的工具欄不再自動變成「要帶的東西」，只看準備清單指名給這個崗位的 */
     });
     var items = [];
     lists.forEach(function (l) { l.items.forEach(function (x) { if (x.role && myRoles[x.role]) items.push(x); }); });
-    if (tools.length || items.length) {
+    if (items.length) {
       blocks.push({ head: true, el: el('div', 'sec', '要帶的東西') });
       items.forEach(function (x) { blocks.push({ el: el('div', 'ck', null, el('div', 'bx'), el('div', null, x.name + (x.spec ? '　' + x.spec : '')), el('div', 'q', qtyText(x))) }); });
-      tools.forEach(function (k) { if (!items.some(function (x) { return k.indexOf(x.name) === 0; })) blocks.push({ el: el('div', 'ck', null, el('div', 'bx'), el('div', null, k), el('div', 'q', '')) }); });
     }
-    if (Object.keys(myRoles).some(function (r) { return /追豬/.test(r); })) {
-      blocks.push({ head: true, el: el('div', 'sec', '通過紀錄') });
-      var g = el('div', 'agm', null, el('span', 'h', 'AGM 點'), el('span', 'h', '通過時間'));
-      for (var k = 0; k < 6; k++) { g.appendChild(el('span')); g.appendChild(el('span')); }
-      blocks.push({ el: g });
-    }
+    /* v6.75：AGM 通過時間在追豬系統的手機上記，紙本任務卡不再印空白紀錄表（使用者要求） */
     var every = everyone();
     if (every.length) { blocks.push({ head: true, el: el('div', 'sec', '每個人都要帶') }); blocks.push({ el: el('div', 'every', every.join('、')) }); }
     if (!blocks.length) blocks.push({ el: el('div', 'every', '依指揮官指示') });

@@ -45,6 +45,9 @@ const APP = /script\.google\.com/;
     check('按「準備加到主畫面」：網址變成 go/', pg.url().endsWith('/pig/cmd/go/'), pg.url());
     check('按「準備加到主畫面」：按了也還沒跳走', jumps.length === 0, jumps.join(','));
     check('按「準備加到主畫面」：畫面出現「現在按分享」提示', !(await pg.locator('#prepNote').isHidden()), '');
+    { const ic = await pg.evaluate(() => document.querySelector('link[rel="apple-touch-icon"]').href);
+      const st = await pg.evaluate(u => fetch(u).then(r => r.status).catch(() => 0), ic);
+      check('按「準備加到主畫面」：指揮官 PIG 圖示抓得到（不能 404）', st === 200, ic + ' -> ' + st); }
     await ctx.close(); }
 
   // 2b. 組員設定頁同樣：不跳、按了才換網址
@@ -53,6 +56,9 @@ const APP = /script\.google\.com/;
     check('組員設定頁 ?app=1：不跳進系統', jumps.length === 0, jumps.join(','));
     await pg.click('#prep'); await pg.waitForTimeout(400);
     check('組員設定頁：按了才變 go/', pg.url().endsWith('/pig/go/'), pg.url());
+    { const ic = await pg.evaluate(() => document.querySelector('link[rel="apple-touch-icon"]').href);
+      const st = await pg.evaluate(u => fetch(u).then(r => r.status).catch(() => 0), ic);
+      check('按「準備加到主畫面」：組員 PIG 圖示抓得到（不能 404）', st === 200, ic + ' -> ' + st); }
     await ctx.close(); }
 
   // 3. 圖示頁 go/（沒存登入）→ 應該直接進系統

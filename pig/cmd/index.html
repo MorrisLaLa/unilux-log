@@ -38,7 +38,9 @@
   <div class="card" id="other" hidden>
     <ol><li>點 Chrome 右上角「⋮」</li><li>點「<b>加到主畫面</b>」</li><li>按「<b>新增</b>」</li></ol>
   </div>
-  <p class="muted">加到主畫面前這一頁不會自動跳走（開著的 10 分鐘內）。如果它還是跳進系統，網址後面加 <b>?stay=1</b> 再開一次。</p>
+  <p class="muted">這一頁不會自動跳進系統。要加到主畫面時，先按上面那個「準備加到主畫面」，再按分享。</p>
+  <button type="button" class="go" id="prep" style="border:0;cursor:pointer;width:100%;font:inherit;font-weight:700;">準備加到主畫面</button>
+  <p class="muted" id="prepNote" hidden><b>網址準備好了。</b>現在按「分享」→「加入主畫面」→「新增」。這一步之前不要重新整理這一頁。</p>
   <a class="go" id="go" href="#">進入 PIG 追蹤（指揮官）→</a>
 </div>
 <script>
@@ -68,22 +70,15 @@
     });
   }
   document.getElementById('go').addEventListener('click', function (e) { e.preventDefault(); this.textContent = '進入中…'; enter(); });
-  // 從主畫面圖示開啟（網址帶 ?app=1）就直接進入
-  // 這一頁一打開就把網址換成 ?app=1（加到主畫面才會存到直接進系統的網址），但人還停在頁面上時
-  // Safari 只要重載一次就會跳進系統，來不及按「加入主畫面」。所以開著這一頁的 10 分鐘內不自動跳；
-  // 網址加 ?stay=1 也可以強制停在這一頁。
-  var SETUP_KEY = 'pigSetupAt';
-  function setupMode() {
-    if (/[?&]stay/.test(location.search)) return true;
-    try { var t = +(sessionStorage.getItem(SETUP_KEY) || 0); return t > 0 && Date.now() - t < 600000; } catch (e) { return false; }
-  }
-  if (/[?&]app=1/.test(location.search) && !setupMode() && h.indexOf('#save=') !== 0 && h !== '#forget') { enter(); }
-  else {
-    // 加入主畫面時會存下目前網址，先換成 ?app=1，之後點圖示就直接跳轉
-    try { sessionStorage.setItem(SETUP_KEY, String(Date.now())); } catch (e) {}
-    try { history.replaceState(null, '', location.pathname + '?app=1'); } catch (e) {}
-    if (!/iPhone|iPad|iPod/i.test(navigator.userAgent)) { document.getElementById('ios').hidden = true; document.getElementById('other').hidden = false; }
-  }
+  // 這一頁永遠不會自動跳進系統：不管網址後面帶什麼、不管從 LINE 轉瀏覽器還是 Safari 自動補完網址。
+  // 加到主畫面時存下去的是下一層的 go/，點圖示才會直接進系統。
+  // 加到主畫面：按了才把網址換成下一層的 go/（存下去的圖示才會直接進系統）。
+  // 不自動換，是因為網址一換、使用者只要重新整理或切 App 回來就會載入 go/ 而跳進系統，來不及加。
+  document.getElementById('prep').addEventListener('click', function () {
+    try { history.replaceState(null, '', 'go/'); } catch (e) {}
+    this.hidden = true; document.getElementById('prepNote').hidden = false;
+  });
+  if (!/iPhone|iPad|iPod/i.test(navigator.userAgent)) { document.getElementById('ios').hidden = true; document.getElementById('other').hidden = false; }
 </script>
 </body>
 </html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIG指揮官</title>
+<meta name="apple-mobile-web-app-title" content="PIG指揮官">
+<link rel="apple-touch-icon" href="/unilux-log/pig/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/unilux-log/pig/icon-512.png">
+<style>
+  body { margin: 0; background: #EDF1F5; color: #142333; font-family: -apple-system, "PingFang TC", "Noto Sans TC", sans-serif; }
+  @media (prefers-color-scheme: dark) { body { background: #0B1218; color: #E3EAF1; } }
+  .wrap { max-width: 420px; margin: 0 auto; padding: 48px 16px; text-align: center; }
+  .go { display: block; background: #0A5FA8; color: #fff; text-decoration: none; font-weight: 700; font-size: 17px; padding: 14px; border-radius: 12px; margin-top: 16px; }
+  p { line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p id="msg">正在進入 PIG指揮官…</p>
+  <a class="go" id="go" href="#">沒有自動進入，按這裡</a>
+</div>
+<script>
+  // 主畫面圖示打開的就是這一頁：什麼都不問，直接進系統。
+  // 設定頁（上一層）不會自動跳，所以在瀏覽器打網址、或 Safari 自動補完網址，都不會害你跳進系統。
+  var APP = 'https://script.google.com/macros/s/AKfycbwWpzup2-HRIr8NVp4MYt6OBmP7un0RHnnyWEXGmymFTGd-4E37fCqNTI9nH2O8QCOLjQ/exec';
+  var KEY = 'pigCmdLogin';
+  function get() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+  var CMD = APP + '?cmd=1&via=home';
+  document.getElementById('go').href = CMD;
+  // 用記住的登入向系統換一組 5 分鐘有效的通行碼再進去：網址列上不會有登入，被轉傳也沒用
+  var t = get();
+  if (!t) { location.replace(CMD); } else {
+    var done = false, timer = setTimeout(function () { if (!done) { done = true; location.replace(CMD); } }, 8000);
+    fetch(APP + '?fn=ticket&x=' + encodeURIComponent(t), { redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (done) return; done = true; clearTimeout(timer);
+      location.replace(CMD + (j && j.ok ? '&k=' + j.k : ''));
+    }).catch(function () {
+      // 系統還沒更新到支援通行碼的版本：照舊帶著登入進去
+      if (done) return; done = true; clearTimeout(timer); location.replace(APP + '?via=home&t=' + encodeURIComponent(t));
+    });
+  }
+</script>
+</body>
+</html>

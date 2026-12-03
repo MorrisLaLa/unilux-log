@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PIG 追蹤</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PIG 追蹤">
+<meta name="theme-color" content="#ffffff">
+<style>
+  :root{--bg:#f4f5f7;--fg:#1d2328;--muted:#5d6670;--blue:#0a5fa8;--card:#fff;--line:#dfe3e8}
+  @media (prefers-color-scheme:dark){:root{--bg:#15181b;--fg:#ecebe7;--muted:#a3aab2;--card:#1f2428;--line:#343b41;--blue:#5aa8ec}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+       padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 32px max(16px,env(safe-area-inset-left))}
+  main{max-width:460px;margin:0 auto;display:grid;gap:18px}
+  h1{font-size:24px;margin:0;text-align:center}
+  .go{display:block;text-align:center;background:var(--blue);color:#fff;text-decoration:none;font-weight:700;font-size:18px;padding:14px;border-radius:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .card h2{font-size:16px;margin:0 0 6px}
+  .muted{color:var(--muted);font-size:14px;text-align:center}
+  ol{margin:0;padding-left:22px}
+</style>
+<script>
+  // PIG 追蹤系統（Apps Script 網頁應用程式）的現在網址。
+  // 以後重新部署、換專案、網址變了，只要改這一行，手機上的書籤和主畫面圖示都不用動。
+  var PIG = 'https://script.google.com/macros/s/AKfycbwWpzup2-HRIr8NVp4MYt6OBmP7un0RHnnyWEXGmymFTGd-4E37fCqNTI9nH2O8QCOLjQ/exec';
+  // 網址後面帶的東西原封不動轉過去（例如 ?t=... 這類參數），讓這一頁可以完全取代舊書籤
+  var Q = location.search.replace(/^\?/, '');
+  var TARGET = PIG + (Q ? (PIG.indexOf('?') > -1 ? '&' : '?') + Q : '');
+  if (!/[?&]stay\b/.test(location.search)) location.replace(TARGET);
+</script>
+</head>
+<body>
+<main>
+  <h1>PIG 追蹤</h1>
+  <a class="go" id="go" href="#">進入系統</a>
+  <p class="muted">沒有自動跳過去的話，按上面那個鈕。</p>
+  <div class="card">
+    <h2>把這一頁存成書籤</h2>
+    <ol>
+      <li>Safari：按分享（方框加箭頭）→ 加入主畫面 → 新增</li>
+      <li>Chrome：按右上三個點 → 加到主畫面</li>
+      <li>LINE 裡打開的要先按右上 ⋯ → 用瀏覽器開啟</li>
+    </ol>
+  </div>
+  <p class="muted">這一頁只是轉過去，程式本體在 Apps Script。</p>
+</main>
+<script>document.getElementById('go').href = TARGET;</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>一六日誌 速度實測</title>
+<style>
+  body{margin:0;font:16px/1.6 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:#f4f5f7;color:#1d2328;padding:20px}
+  main{max-width:460px;margin:0 auto;display:grid;gap:12px}
+  .card{background:#fff;border:1px solid #dfe3e8;border-radius:14px;padding:14px 16px}
+  h1{font-size:20px;margin:0} b{font-size:20px} .m{color:#5d6670;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <h1>一六日誌 速度實測（不會寫入任何資料）</h1>
+  <div class="card">這一頁打開到畫面出來：<b id="open">量測中</b><div class="m" id="openFrom"></div></div>
+  <div class="card">先顯示手機裡上次的資料：<b id="old">量測中</b><div class="m" id="oldTxt"></div></div>
+  <div class="card">向系統後台要一次資料（來回）：<div id="api"><b>量測中</b></div><div class="m" id="apiTxt"></div></div>
+  <div class="card m" id="done">測試中…</div>
+</main>
+<script>
+var APP = 'https://script.google.com/macros/s/AKfycbw-MXuDDa5Qs6PpkMcdDq46FCAX9zCBhC1DMtbPkypCWiIIs5l7ia3K9KHJSCOs8rTL/exec';
+function $(id) { return document.getElementById(id); }
+function ms(n) { return n < 1000 ? Math.round(n) + ' 毫秒' : (n / 1000).toFixed(1) + ' 秒'; }
+// 1. 打開到畫面：瀏覽器自己的計時（從按下網址到這一頁可以看）
+var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || null;
+var t0 = nav ? nav.startTime : 0;
+var openMs = performance.now() - t0;
+$('open').textContent = ms(openMs);
+$('openFrom').textContent = navigator.serviceWorker && navigator.serviceWorker.controller ? '來源：手機暫存（不用等網路）' : '來源：網路（第一次打開，之後會存在手機）';
+// 2. 上次的資料：從手機讀出來的時間
+var a = performance.now(), last = null;
+try { last = JSON.parse(localStorage.getItem('labLast') || 'null'); } catch (e) {}
+var oldMs = performance.now() - a;
+$('old').textContent = last ? ms(oldMs) : '第一次打開，還沒有';
+$('oldTxt').textContent = last ? '上次後台回來的時間：' + last.at + '，內容：' + last.msg : '';
+// 3. 向後台要資料：跨網站 POST，讀得到回覆才算數
+var rows = [];
+function one(i) {
+  var s = performance.now();
+  return fetch(APP, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'labPing' }) })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { var d = performance.now() - s; rows.push(d); return { ok: true, d: d, j: j }; })
+    .catch(function (e) { var d = performance.now() - s; rows.push(null); return { ok: false, d: d, e: String(e) }; });
+}
+var out = [];
+one(1).then(function (r) { out.push(r); return one(2); }).then(function (r) { out.push(r); return one(3); }).then(function (r) {
+  out.push(r);
+  $('api').innerHTML = out.map(function (x, i) { return '第 ' + (i + 1) + ' 次：<b>' + ms(x.d) + '</b>' + (x.ok ? '' : '（失敗）'); }).join('<br>');
+  var good = out.filter(function (x) { return x.ok; });
+  $('apiTxt').textContent = good.length ? '讀得到後台的回覆：' + JSON.stringify(good[0].j) : '讀不到後台的回覆：' + out[0].e;
+  if (good.length) { try { localStorage.setItem('labLast', JSON.stringify({ at: new Date().toLocaleString('zh-TW'), msg: JSON.stringify(good[0].j) })); } catch (e) {} }
+  $('done').textContent = '測完了。重新整理一次，可以看第二次打開（手機暫存）有多快。';
+  $('done').setAttribute('data-done', '1');
+});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>

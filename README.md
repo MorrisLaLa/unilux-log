@@ -5,7 +5,7 @@
 | 檔案 | 用途 |
 |---|---|
 | `index.html` | 手機主畫面圖示的入口：從圖示打開（或網址帶 `?go`）直接進系統；用瀏覽器打開時顯示「加到主畫面」說明。系統「更多 → 加到手機主畫面」帶 `?add`，一律停在這頁（在主畫面 App 裡打開的會請他複製網址到 Safari／Chrome）。改了跑 `node tools/entry-add.test.js` |
-| `app/`（index.html、sw.js、manifest.webmanifest） | **入口網站版（實測，v6.108 起）**：系統畫面存在手機，點開不用等 Google 啟動，叫後台直接送到系統網址（doPost `action:'app'`），資料一樣寫進原本的試算表。由 unilux-v6 的 `node tools/portal.js app` 產生，**不要手改**；v6 每次改版合併後重新產生推上來 |
+| `app/`（index.html、sw.js、manifest.webmanifest） | **入口網站版（實測，v6.108 起）**：系統畫面存在手機，點開不用等 Google 啟動，叫後台直接送到系統網址（doPost `action:'app'`），資料一樣寫進原本的試算表。由 unilux-v6 的 `node tools/portal.js app` 產生，**不要手改**。v6.110 起手機會自己向後台拿同版畫面，平常改版不用重推；只有入口網站版自己的程式（KIT）改了才要重新產生推上來 |
 | `labels.html` | 物料／批次 QR 標籤列印頁（A4 24 格 70×37mm），由系統「📦 物料進出 → 📊 庫存統計 → 🏷️ 列印標籤」打開 |
 | `pig.html` | 清管作業列印頁：流程圖、每個角色一張任務卡、準備清單（A4，可列印或存 PDF），由系統「更多 → 清管範本 → 🖨️ 列印」打開；資料放網址 `#`，不送到伺服器 |
 | `pig/index.html`、`pig/cmd/index.html` | PIG 追蹤（追豬）系統的手機入口：`pig/` 是一般入口（組員）、`pig/cmd/` 是指揮官入口。打開照步驟加到主畫面，之後點圖示直接進系統（會記住這支手機的登入）。網址 `https://morrislala.github.io/unilux-log/pig/?app=1`、`https://morrislala.github.io/unilux-log/pig/cmd/?app=1`；原本放在 MorrisLaLa/visual-inspection，那個 repo 的 GitHub Pages 已關掉（私人 repo）才搬來這裡。追蹤程式重新部署、網址變了只要改這兩頁的 `APP` |

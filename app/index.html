@@ -1,22 +1,13 @@
 <!DOCTYPE html>
-<!-- 一六日誌 入口網站版 v6.108：由 MorrisLaLa/unilux-v6 的 tools/portal.js 產生，不要手改 -->
+<!-- 一六日誌 入口網站版 v6.110：由 MorrisLaLa/unilux-v6 的 tools/portal.js 組成，手機會照後台的版本自己換，不要手改 -->
 <html lang="zh-Hant" data-palette="navy">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="yl-ver" content="v6.108"><!-- 版本：tools/build.js 自動寫入，不要手改 -->
+<meta name="yl-ver" content="v6.110"><!-- 版本：tools/build.js 自動寫入，不要手改 -->
 <title>一六日誌</title>
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="一六日誌">
-<meta name="theme-color" content="#ffffff">
-<meta name="robots" content="noindex">
-<link rel="apple-touch-icon" href="../icon-180.png">
-<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
-<link rel="manifest" href="manifest.webmanifest">
 <style>
-
-:root{--yl-ver:"v6.108"}/* 版本：tools/build.js 自動寫入，不要手改 */
+:root{--yl-ver:"v6.110"}/* 版本：tools/build.js 自動寫入，不要手改 */
 /* ===== 配色：<html data-palette="navy|graphite|forest|midnight">，每組都有淺色／深色 ===== */
 :root{--bg:#F3F5F4;--surface:#FFFFFF;--sunken:#EBEEEC;--ink:#18262F;--muted:#5A6A74;--line:#D9DFDC;--brand:#24506E;--on-brand:#FFFFFF;--brand-ink:#24506E;--brand-soft:#E2ECF2;--bar:#1F4560;--on-bar:#FFFFFF;--accent:#C4561B;--on-accent:#FFFFFF;--accent-ink:#A9470F;--accent-soft:#F8E7DB;--ok:#2E7D4F;--ok-soft:#DDEFE4;--warn:#9A6400;--warn-soft:#F6EBD2;--bad:#B3261E;--bad-soft:#F7DEDB;--orange:#C2570C;--orange-soft:#FBE6D5;--sh1:0 1px 2px rgba(20,28,36,.05),0 2px 8px rgba(20,28,36,.05);--sh2:0 -1px 0 rgba(20,28,36,.04),0 -6px 20px rgba(20,28,36,.07);color-scheme:light}
 :root[data-palette="graphite"]{--bg:#F4F3F0;--surface:#FFFFFF;--sunken:#ECEBE7;--ink:#1D1F22;--muted:#63676C;--line:#DDDBD6;--brand:#2D3136;--on-brand:#FFFFFF;--brand-ink:#2D3136;--brand-soft:#E8E7E3;--bar:#24272B;--on-bar:#F4F3F0;--accent:#D99A2B;--on-accent:#1F1A12;--accent-ink:#9A6708;--accent-soft:#F7EAD0}
@@ -1025,8 +1016,102 @@ html.mfs-open,html.mfs-open body{overflow:hidden;overscroll-behavior:none}
 .mfs-b{min-height:42px;border:1px solid #D9DFDC;background:#fff;color:#18262F;font-size:15px}
 .mfs-b.mute{color:#5A6A74}
 .mfs-b:active{background:#EBEEEC}
-
 </style>
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="一六日誌">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>
+(function kit(app, ver, html) {
+  var SC = 'scr' + 'ipt', CM = '<!' + '--';
+  function page(src, v) {
+    var head = [
+      '<meta name="apple-mobile-web-app-capable" content="yes">',
+      '<meta name="mobile-web-app-capable" content="yes">',
+      '<meta name="apple-mobile-web-app-title" content="一六日誌">',
+      '<meta name="theme-color" content="#ffffff">',
+      '<meta name="robots" content="noindex">',
+      '<link rel="apple-touch-icon" href="../icon-180.png">',
+      '<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">',
+      '<link rel="manifest" href="manifest.webmanifest">'
+    ].join('\n');
+    var code = '(' + kit.toString() + ')(' + JSON.stringify(app) + ', ' + JSON.stringify(v) + ');';
+    // 用函式當取代值：內容裡有 $' 之類的字元，直接當字串取代會被當成特殊符號（tools/preview.js 踩過）
+    var s = String(src).replace(new RegExp('<' + 'base target="_top">\\s*'), function () { return ''; })
+      .replace(/<title>[^<]*<\/title>/, function () { return '<title>一六日誌</title>'; });
+    if (s.indexOf('<' + '?') >= 0) throw new Error('畫面還有沒換掉的 Apps Script 樣板');
+    var i = s.indexOf('</' + 'head>');
+    if (i < 0 || s.indexOf('<!DOCTYPE html>') !== 0) throw new Error('畫面格式不對（找不到開頭或頁首結尾）');
+    s = s.slice(0, i) + head + '\n<' + SC + '>\n' + code + '\n</' + SC + '>\n' + s.slice(i);
+    return '<!DOCTYPE html>\n' + CM + ' 一六日誌 入口網站版 ' + v + '：由 MorrisLaLa/unilux-v6 的 tools/portal.js 組成，手機會照後台的版本自己換，不要手改 -->' + s.slice('<!DOCTYPE html>'.length);
+  }
+  if (html != null) return page(html, ver);
+
+  var P = window.YL_PORTAL = { app: app, ver: ver };
+  function call(name, args, meta, ok, fail) {
+    if (String(name) === 'apiPerfLog' && Array.isArray(args)) { args = args.slice(0, 3); while (args.length < 3) args.push(null); args.push('portal'); }   // 系統紀錄標「入口網站版」
+    var body = JSON.stringify({ action: 'app', fn: name, args: args || [], meta: meta || null });
+    function bad(msg) { if (fail) fail(new Error(msg)); }
+    fetch(app, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, redirect: 'follow', cache: 'no-store' })
+      .then(function (r) { return r.text().then(function (t) { return { status: r.status, t: t }; }); })
+      .then(function (x) {
+        var j;
+        try { j = JSON.parse(x.t); } catch (e) { return bad('後台回的不是資料（HTTP ' + x.status + '）：請確認系統已部署 ' + ver + ' 以上'); }
+        if (j && j.ok === false && j.code === 'AUTH' && j.msg === '金鑰錯誤') return bad('後台還沒部署入口網站版要用的程式：請先把系統部署到 ' + ver + '（部署頁四個檔）再打開');
+        if (ok) ok(j);
+      }, function (e) { bad((e && e.message) || String(e)); });
+  }
+  function mk(ok, fail) {
+    return {
+      withSuccessHandler: function (f) { return mk(f, fail); },
+      withFailureHandler: function (f) { return mk(ok, f); },
+      apiCall: function (name, args, meta) { call(name, args, meta, ok, fail); }
+    };
+  }
+  function params() {
+    var p = {};
+    location.search.replace(/^\?/, '').split('&').forEach(function (kv) {
+      if (!kv) return;
+      var i = kv.indexOf('='), k = i < 0 ? kv : kv.slice(0, i), v = i < 0 ? '' : kv.slice(i + 1);
+      try { k = decodeURIComponent(k.replace(/\+/g, ' ')); v = decodeURIComponent(v.replace(/\+/g, ' ')); } catch (e) { return; }
+      if (k && !(k in p)) p[k] = v;
+    });
+    return p;
+  }
+  /** 跟後台換版：拿後台這一版的整頁畫面，組好存在手機（sw.js 之後就拿這一份，不再拿 GitHub 上的）；成功回後台版本 */
+  var busy = null;
+  P.update = function () {
+    if (busy) return busy;
+    busy = new Promise(function (res, rej) {
+      if (!window.caches) return rej(new Error('這個瀏覽器不能把畫面存在手機'));
+      call('apiPortalHtml', [], null, function (r) {
+        if (!r || r.ok !== true || typeof r.html !== 'string' || !/^v\d+\.\d+$/.test(String(r.ver))) return rej(new Error((r && r.msg) || '後台沒有回畫面'));
+        var q = "'", same = r.html.indexOf('<meta name="yl-ver" content="' + r.ver + '">') > 0 && r.html.indexOf(':root{--yl-ver:"' + r.ver + '"}') > 0 &&
+          r.html.indexOf('var CLIENT_VER = ' + q + r.ver + q + ';') > 0;
+        if (!same) return rej(new Error('後台的四個檔不是同一版（部署沒有完整），請到部署頁把 Index、css、js 重新複製貼上再部署 ' + r.ver));
+        var h;
+        try { h = page(r.html, r.ver); } catch (e) { return rej(e); }
+        caches.open('yl-page-backend').then(function (c) {
+          return c.put(new URL('./', location.href).href, new Response(h, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-YL-Ver': r.ver } }));
+        }).then(function () { res(r.ver); }, rej);
+      }, rej);
+    });
+    busy.then(function () { busy = null; }, function () { busy = null; });   // 同時只拿一次；拿完了下次可以再拿
+    return busy;
+  };
+  window.google = { script: {
+    run: mk(null, null),
+    url: { getLocation: function (cb) { var p = params(); setTimeout(function () { cb({ parameter: p, hash: location.hash.replace(/^#/, '') }); }, 0); } },
+    host: { close: function () {}, setWidth: function () {}, setHeight: function () {} }
+  } };
+  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { /* 存不進手機就每次從網路讀 */ }); });
+})("https://script.google.com/macros/s/AKfycbw-MXuDDa5Qs6PpkMcdDq46FCAX9zCBhC1DMtbPkypCWiIIs5l7ia3K9KHJSCOs8rTL/exec", "v6.110");
+</script>
 </head>
 <body>
 <div id="loadbar" class="loadbar" hidden><i></i></div>
@@ -1093,52 +1178,9 @@ html.mfs-open,html.mfs-open body{overflow:hidden;overscroll-behavior:none}
 <div id="toastRoot" class="toast-root" aria-live="polite"></div>
 <div id="modalRoot"></div>
 <script>
-window.YL_PORTAL = { app: "https://script.google.com/macros/s/AKfycbw-MXuDDa5Qs6PpkMcdDq46FCAX9zCBhC1DMtbPkypCWiIIs5l7ia3K9KHJSCOs8rTL/exec", ver: "v6.108" };
-(function () {
-  var APP = window.YL_PORTAL.app;
-  function call(name, args, meta, ok, fail) {
-    if (String(name) === "apiPerfLog" && Array.isArray(args)) { args = args.slice(0, 3); while (args.length < 3) args.push(null); args.push("portal"); }   // 系統紀錄標「入口網站版」
-    var body = JSON.stringify({ action: "app", fn: name, args: args || [], meta: meta || null });
-    function bad(msg) { if (fail) fail(new Error(msg)); }
-    fetch(APP, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: body, redirect: "follow", cache: "no-store" })
-      .then(function (r) { return r.text().then(function (t) { return { status: r.status, t: t }; }); })
-      .then(function (x) {
-        var j;
-        try { j = JSON.parse(x.t); } catch (e) { return bad("後台回的不是資料（HTTP " + x.status + "）：請確認系統已部署 " + window.YL_PORTAL.ver + " 以上"); }
-        if (j && j.ok === false && j.code === "AUTH" && j.msg === "金鑰錯誤") return bad("後台還沒部署入口網站版要用的程式：請先把系統部署到 " + window.YL_PORTAL.ver + "（部署頁四個檔）再打開");
-        if (ok) ok(j);
-      }, function (e) { bad((e && e.message) || String(e)); });
-  }
-  function mk(ok, fail) {
-    return {
-      withSuccessHandler: function (f) { return mk(f, fail); },
-      withFailureHandler: function (f) { return mk(ok, f); },
-      apiCall: function (name, args, meta) { call(name, args, meta, ok, fail); }
-    };
-  }
-  function params() {
-    var p = {};
-    location.search.replace(/^\?/, "").split("&").forEach(function (kv) {
-      if (!kv) return;
-      var i = kv.indexOf("="), k = i < 0 ? kv : kv.slice(0, i), v = i < 0 ? "" : kv.slice(i + 1);
-      try { k = decodeURIComponent(k.replace(/\+/g, " ")); v = decodeURIComponent(v.replace(/\+/g, " ")); } catch (e) { return; }
-      if (k && !(k in p)) p[k] = v;
-    });
-    return p;
-  }
-  window.google = { script: {
-    run: mk(null, null),
-    url: { getLocation: function (cb) { var p = params(); setTimeout(function () { cb({ parameter: p, hash: location.hash.replace(/^#/, "") }); }, 0); } },
-    host: { close: function () {}, setWidth: function () {}, setHeight: function () {} }
-  } };
-  if ("serviceWorker" in navigator) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () { /* 存不進手機就每次從網路讀 */ }); });
-})();
-</script>
-<script>
-
 (function () {
 'use strict';
-var CLIENT_VER = 'v6.108';   // 版本：tools/build.js 自動寫入，不要手改（跟程式碼的 VERSION 比對，抓漏貼的檔案）
+var CLIENT_VER = 'v6.110';   // 版本：tools/build.js 自動寫入，不要手改（跟程式碼的 VERSION 比對，抓漏貼的檔案）
 
 /* ========== 基本工具 ========== */
 var S = { init: null, projects: [], tab: 'field', token: null, tokenExp: 0 };
@@ -12102,12 +12144,23 @@ function deployCheck(serverVer) {
   if (!bad.length) return;
   var box;
   if (window.YL_PORTAL) {   // 入口網站版（v6.108）：畫面存在手機，跟 Apps Script 分開更新，不是漏貼檔案
-    var vn = function (s) { var m = String(s || '').match(/(\d+)\.(\d+)/); return m ? Number(m[1]) * 10000 + Number(m[2]) : 0; };
-    var newer = vn(serverVer) > vn(CLIENT_VER);
-    box = el('div', { class: 'alert ' + (newer ? 'info' : 'warn'), id: 'deployWarn', role: 'alert' }, el('div', null,
-      '這個畫面是 ' + CLIENT_VER + '，後台是 ' + serverVer + '。',
+    var P = window.YL_PORTAL, vn = function (s) { var m = String(s || '').match(/(\d+)\.(\d+)/); return m ? Number(m[1]) * 10000 + Number(m[2]) : 0; };
+    var newer = vn(serverVer) > vn(CLIENT_VER), say = function (cls, a, b, btn) {
+      box.className = 'alert ' + cls; clear(box); box.appendChild(el('div', null, a, b || null, btn || null));
+    };
+    box = el('div', { class: 'alert info', id: 'deployWarn', role: 'alert' });
+    if (P.update) {   // v6.110：向後台拿同一版的畫面存到手機，以後台為準（不管後台比畫面新或舊）
+      say('info', '這個畫面是 ' + CLIENT_VER + '，後台是 ' + serverVer + '：正在把跟後台同版的畫面存到手機…');
+      P.update().then(function (v) {
+        say('info', '跟後台同版（' + v + '）的畫面已存到手機，下次打開就會換上。',
+          null, el('button', { type: 'button', class: 'btn sm', text: '現在換新', onclick: function () { location.reload(); } }));
+      }, function (e) {
+        say('warn', '這個畫面是 ' + CLIENT_VER + '，後台是 ' + serverVer + '，畫面沒能自動換成後台的版本：',
+          (e && e.message) || String(e));
+      });
+    } else say(newer ? 'info' : 'warn', '這個畫面是 ' + CLIENT_VER + '，後台是 ' + serverVer + '。',
       newer ? '新畫面已在背景下載，關掉重新打開就會換上。' : '後台還是舊版：要等 Apps Script 部署 ' + CLIENT_VER + ' 才會一致。',
-      newer ? el('button', { type: 'button', class: 'btn sm', text: '現在換新', onclick: function () { location.reload(); } }) : null));
+      newer ? el('button', { type: 'button', class: 'btn sm', text: '現在換新', onclick: function () { location.reload(); } }) : null);
   } else box = el('div', { class: 'alert bad', id: 'deployWarn', role: 'alert' }, el('div', null,
     el('b', { text: '部署沒有完整：' }),
     '程式碼是 ' + serverVer + '，但 ' + bad.map(function (k) { return k + ' 是 ' + (v[k] || '舊版'); }).join('、') + '。',
@@ -12196,7 +12249,7 @@ function boot() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
 })();
-
 </script>
+
 </body>
 </html>

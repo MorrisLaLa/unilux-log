@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>一六收發文</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="收發文">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<meta name="referrer" content="no-referrer">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  html,body{margin:0;height:100%;background:#f3f4f6}
+  body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);box-sizing:border-box}
+  iframe{display:block;border:0;width:100%;height:100%}
+  noscript p{font:16px/1.7 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;text-align:center;margin:40px 16px}
+</style>
+</head>
+<body>
+<!--
+  一六收發文系統的入口頁（repo MorrisLaLa/unilux-dispatch 的 pages/dispatch/，發布在 MorrisLaLa/unilux-log 的 dispatch/）。
+  為什麼要有這頁：iPhone 上所有瀏覽器都是蘋果的 WebKit。收發文是 Google Apps Script 網頁，程式跑在 Google 另一個網域的內框裡，
+  內框存的東西 WebKit 只當暫時的，網頁或 App 一關就清掉，所以登入記不住。這頁是我們自己的網址，
+  把收發文嵌在下面的框裡；收發文的登入憑證存在這頁自己的空間（localStorage），關掉再開還在。
+  這頁只做兩件事：收發文問的時候把憑證給它、收發文登入或登出時幫它存或刪。沒有案件資料、沒有密碼。
+  只跟這個框裡面的 Google Apps Script 內框（*-script.googleusercontent.com）交換，別的網頁拿不到。
+-->
+<iframe id="app" title="一六收發文系統" allow="clipboard-write"></iframe>
+<noscript><p>請開啟 JavaScript 才能使用收發文。</p></noscript>
+<script>
+(function () {
+  // 收發文部署的網址（換部署網址時改這裡）
+  var APP = 'https://script.google.com/macros/s/AKfycbwkjHM_RpBz-_q68PXgGY_dl2NYamnLKzfFXd57ukfQsKimKYVHlxZ0H49CNTH8SCjk/exec';
+  var KEY = 'fw_token';
+  var frame = document.getElementById('app');
+  var GAS_ORIGIN = /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/;
+  var TOKEN_RE = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
+
+  // 剛從 Google 登入回來：網址 # 後面帶一次性交接碼，交給收發文換成登入憑證；先從網址拿掉，不留在瀏覽紀錄
+  var handoff = '';
+  var m = String(location.hash).match(/(?:^#|&)fwc=([0-9a-f]{64})(?:&|$)/);
+  if (m) handoff = m[1];
+  if (location.hash) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+
+  function get() { try { var t = localStorage.getItem(KEY) || ''; return TOKEN_RE.test(t) ? t : ''; } catch (e) { return ''; } }
+  function set(t) { try { if (t) localStorage.setItem(KEY, t); else localStorage.removeItem(KEY); } catch (e) {} }
+
+  // 訊息一定要來自這個框裡面（收發文的內框在框裡第 2 層）
+  function ours(src) {
+    var root = frame.contentWindow;
+    function walk(w, depth) {
+      if (!w) return false;
+      if (w === src) return true;
+      if (depth >= 4) return false;
+      try { for (var i = 0; i < w.frames.length; i++) if (walk(w.frames[i], depth + 1)) return true; } catch (e) {}
+      return false;
+    }
+    return walk(root, 0);
+  }
+
+  window.addEventListener('message', function (ev) {
+    if (!GAS_ORIGIN.test(String(ev.origin)) || !ev.source || !ours(ev.source)) return;
+    var d = ev.data;
+    if (!d || typeof d !== 'object') return;
+    if (d.fw === 'hello') {
+      ev.source.postMessage({ fw: 'host', token: get(), handoff: handoff }, ev.origin);
+      handoff = '';   // 交接碼只給一次
+    } else if (d.fw === 'save') {
+      if (d.token === '') set('');
+      else if (typeof d.token === 'string' && d.token.length < 4096 && TOKEN_RE.test(d.token)) set(d.token);
+    }
+  });
+
+  // 請瀏覽器不要自己清掉這頁存的東西（支援的瀏覽器才有用）
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+
+  frame.src = APP;
+})();
+</script>
+</body>
+</html>

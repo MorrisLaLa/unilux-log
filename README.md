@@ -11,6 +11,7 @@
 | `pig/index.html`、`pig/cmd/index.html` | PIG 追蹤（追豬）系統的手機入口：`pig/` 是一般入口（組員）、`pig/cmd/` 是指揮官入口。打開照步驟加到主畫面，之後點圖示直接進系統（會記住這支手機的登入）。網址 `https://morrislala.github.io/unilux-log/pig/?app=1`、`https://morrislala.github.io/unilux-log/pig/cmd/?app=1`；原本放在 MorrisLaLa/visual-inspection，那個 repo 的 GitHub Pages 已關掉（私人 repo）才搬來這裡。追蹤程式重新部署、網址變了只要改這兩頁的 `APP` |
 | `pig/go/index.html`、`pig/cmd/go/index.html` | 主畫面圖示打開的那一頁：直接進系統（組員帶記住的登入；指揮官先換 5 分鐘通行碼）。設定頁（上一層）永遠不會自動跳，按「準備加到主畫面」才把網址換成 `go/` |
 | `tools/entry-pages.test.js` | 這四頁的瀏覽器測試（Playwright）：設定頁不管帶 `?app=1`、`?stay=1` 或重新整理都不跳、按鈕按了才換網址、圖示頁會進系統。改這幾頁前後都要跑：`node tools/entry-pages.test.js` |
+| `dispatch/`（index.html、manifest.webmanifest） | **一六收發文系統的入口頁**（收發文 v1.18 起）：把收發文（另一個 Apps Script，原始碼 MorrisLaLa/unilux-dispatch）嵌在框裡，登入憑證存在這頁自己的空間。iPhone 直接開 Apps Script 網址時，登入存在 Google 內框裡、關掉就清，從這頁開才記得住。原始檔在 unilux-dispatch 的 `pages/dispatch/`，**改那邊再複製過來**；收發文部署網址換了要改 `APP` |
 | `qrcode.js` | QR Code Generator for JavaScript v1.4.4（Kazuhiko Arase，MIT），原檔未修改，`labels.html` 用 |
 | `manifest.webmanifest`、`icon-*.png` | 加到主畫面用的名稱與圖示 |
 

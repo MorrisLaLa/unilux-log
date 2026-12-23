@@ -37,7 +37,7 @@
   var APP = 'https://script.google.com/macros/s/AKfycbwkjHM_RpBz-_q68PXgGY_dl2NYamnLKzfFXd57ukfQsKimKYVHlxZ0H49CNTH8SCjk/exec';
   var KEY = 'fw_token';
   var frame = document.getElementById('app');
-  var GAS_ORIGIN = /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/;
+  var GAS_ORIGIN = /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/i;
   var TOKEN_RE = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
 
   // 剛從 Google 登入回來：網址 # 後面帶一次性交接碼，交給收發文換成登入憑證；先從網址拿掉，不留在瀏覽紀錄
@@ -78,7 +78,7 @@
   // 請瀏覽器不要自己清掉這頁存的東西（支援的瀏覽器才有用）
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
 
-  frame.src = APP;
+  frame.src = APP + '?fwhost=1';   // 告訴收發文是從入口頁打開的
 })();
 </script>
 </body>
